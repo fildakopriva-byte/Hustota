@@ -25,18 +25,27 @@ input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #83d5ff22}
 <div class="results"><div class="result"><div class="label">Hustota při 15 °C</div><div class="value" id="rho">—</div><div class="unit">kg/m³</div></div><div class="result secondary"><div class="label">VCF (korekční faktor objemu)</div><div class="value" id="vcf">—</div></div></div><div class="status" id="status" aria-live="polite"></div></section>
 <div class="foot">Hustota · offline kalkulačka · verze 0.5</div></main>
 <script>
-const P=[[800,0,789.02,1.0139],[800,10,796.36,1.0046],[800,20,803.61,.9955],[800,30,810.76,.9867],[820,0,809.31,1.0132],[820,10,816.45,1.0043],[820,20,823.52,.9957],[820,30,830.49,.9874],[830,0,819.44,1.0129],[830,10,826.51,1.0042],[830,20,833.47,.9958],[830,30,840.38,.9876],[840,0,829.58,1.0126],[840,10,836.55,1.0041],[840,20,843.44,.9959],[840,30,850.34,.9878],[813,32,824.99,.9855],[813,25,820.08,.9914],[813,1,802.93,1.0125],[820,32,831.87,.9857],[830,32,841.76,.9860]];
+const P=[[800,0,789.02,1.0139],[800,10,796.36,1.0046],[800,20,803.61,.9955],[800,30,810.76,.9867],[820,0,809.31,1.0132],[820,10,816.45,1.0043],[820,20,823.52,.9957],[820,30,830.49,.9874],[830,0,819.44,1.0129],[830,10,826.51,1.0042],[830,20,833.47,.9958],[830,30,840.38,.9876],[840,0,829.58,1.0126],[840,10,836.55,1.0041],[840,20,843.44,.9959],[840,30,850.34,.9878],[813,32,824.99,.9855],[813,25,820.08,.9914],[813,1,802.93,1.0125],[820,32,831.87,.9857],[830,32,841.76,.9860],[819,31,830.19,.9865],[817,35,831.00,.9832],[819,35,832.97,.9832],[821,35,834.93,.9833],[817,40,834.44,.9791],[819,40,836.40,.9792],[821,40,838.36,.9793],[817,50,841.32,.9711],[819,50,843.30,.9712],[821,50,845.28,.9713]];
 const $=id=>document.getElementById(id), lerp=(x,a,b,ya,yb)=>ya+(x-a)*(yb-ya)/(b-a), val=x=>Number(String(x).trim().replace(/\s/g,'').replace(',','.'));
 function calc(d,t){
- let exact=P.find(p=>p[0]===d&&p[1]===t);if(exact)return[exact[2],exact[3]];
+ const exact=P.find(p=>p[0]===d&&p[1]===t);if(exact)return[exact[2],exact[3]];
  if(!(d>0)||t<0||t>50)return null;
- const ds=[800,820,830,840],ts=[0,10,20,30];
- const bracket=(arr,x)=>{let i=arr.findIndex((v,k)=>k<arr.length-1&&x>=v&&x<=arr[k+1]);if(i>=0)return i;return x<arr[0]?0:arr.length-2};
- const i=bracket(ds,d),j=bracket(ts,t),d0=ds[i],d1=ds[i+1],t0=ts[j],t1=ts[j+1];
- const get=(tt,dd)=>P.find(p=>p[0]===dd&&p[1]===tt);
- const a=get(t0,d0),b=get(t0,d1),c=get(t1,d0),f=get(t1,d1);
- if(!a||!b||!c||!f)return null;
- return[2,3].map(k=>lerp(t,t0,t1,lerp(d,d0,d1,a[k],b[k]),lerp(d,d0,d1,c[k],f[k])));
+ const temps=[...new Set(P.map(p=>p[1]))].sort((a,b)=>a-b);
+ function atTemperature(temp){
+  const row=P.filter(p=>p[1]===temp).sort((a,b)=>a[0]-b[0]);
+  if(row.length===1)return d===row[0][0]?[row[0][2],row[0][3]]:null;
+  let i=row.findIndex((p,k)=>k<row.length-1&&d>=p[0]&&d<=row[k+1][0]);
+  if(i<0)i=d<row[0][0]?0:row.length-2;
+  const a=row[i],b=row[i+1];
+  return[2,3].map(k=>lerp(d,a[0],b[0],a[k],b[k]));
+ }
+ const slices=temps.map(temp=>({temp,value:atTemperature(temp)})).filter(x=>x.value);
+ if(!slices.length)return null;
+ let lo=null,hi=null;
+ for(const s of slices){if(s.temp<=t)lo=s;if(s.temp>=t){hi=s;break;}}
+ if(!lo)lo=slices[0];if(!hi)hi=slices[slices.length-1];
+ if(lo.temp===hi.temp)return lo.value;
+ return[0,1].map(k=>lerp(t,lo.temp,hi.temp,lo.value[k],hi.value[k]));
 }
 function update(){let d=val($('d').value),t=val($('t').value),s=$('status');$('rho').textContent=$('vcf').textContent='—';if(!$('d').value.trim()||!$('t').value.trim()){s.textContent='Zadej obě hodnoty.';return}if(!Number.isFinite(d)||!Number.isFinite(t)){s.textContent='Zkontroluj zadané hodnoty.';s.className='status error';return}let r=calc(d,t);if(!r){s.textContent='Kombinace je mimo podporovaný rozsah interpolace.';s.className='status error';return}$('rho').textContent=r[0].toFixed(2).replace('.',',');$('vcf').textContent=r[1].toFixed(4).replace('.',',');s.textContent='Orientační výpočet z dosud zadaných bodů – ověř podle PC.';s.className='status'}$('d').addEventListener('input',update);$('t').addEventListener('input',update);update();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
