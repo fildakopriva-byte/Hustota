@@ -27,7 +27,7 @@ input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #83d5ff22}
 </style></head><body><main id="homePage"><header class="top"><div class="logo"><svg viewBox="0 0 128 128" width="72" height="72" xmlns="http://www.w3.org/2000/svg"><circle cx="64" cy="64" r="60" fill="#123d68" stroke="#75caff" stroke-width="4"/><path d="M56 91h16l-3-37H59z" fill="#c6d4df" stroke="#f4fbff" stroke-width="2"/><path d="M64 15c-3 15-18 20-16 34 1 8 8 13 16 13s15-6 16-14c2-13-10-19-10-33-3 7-5 10-6 13-2-5-1-8 0-13Z" fill="#ffb02e" stroke="#ffdf76" stroke-width="2"/><path d="M64 32c-2 8-9 12-8 19 1 5 4 8 8 8s8-4 8-9c0-5-5-9-5-15-1 3-2 5-3 7-1-4 0-7 0-10Z" fill="#ff6047"/><path d="M51 92h26v7H51z" fill="#b9c9d8"/><path d="M54 102h20" stroke="#dceeff" stroke-width="4" stroke-linecap="round"/></svg></div><h1>Hustota</h1><div class="sub">Přepočet na teplotu 15 °C</div></header>
 <section class="card"><div class="inputs"><div><label for="d">Naměřená hustota</label><input id="d" inputmode="decimal" value="820" placeholder="např. 825,0"><div class="unit">kg/m³</div></div><div><div class="label-row"><label for="t">Teplota</label><button class="clear-btn" id="clear" type="button" aria-label="Vymazat obě hodnoty" title="Vymazat hodnoty">×</button></div><input id="t" inputmode="decimal" value="30" placeholder="např. 20,0"><div class="unit">°C</div></div></div>
 <div class="results"><div class="result"><div class="label">Hustota při 15 °C</div><div class="value" id="rho">—</div><div class="unit">kg/m³</div></div><div class="result secondary"><div class="label">VCF (Volume Correction Factor)</div><div class="value" id="vcf">—</div></div><span class="verified-dot" id="verified" hidden title="Ověřeno nezávislým porovnáním s ČAPPO" aria-label="Ověřený výsledek podle ČAPPO"></span></div><div class="action-row"><button class="action-icon heart" id="openDonate" type="button" aria-label="Podpořit vývoj" title="Podpořit vývoj"><svg viewBox="0 0 32 32"><path d="M27 11.5c0 7-11 14-11 14s-11-7-11-14A6 6 0 0 1 16 8.3a6 6 0 0 1 11 3.2Z"/></svg></button><div class="status" id="status" aria-live="polite">Orientační výpočet kontrola na PC<br><span style="display:block;margin-top:3px;color:#718ba5;font-size:10px">Aplikace ve vývoji</span></div><button class="action-icon bubble" id="openFeedback" type="button" aria-label="Připomínky" title="Připomínky"><svg viewBox="0 0 32 32"><path d="M27 15.5a11 11 0 0 1-11 11 12 12 0 0 1-5-.9L5 27l1.5-5A11 11 0 1 1 27 15.5Z"/><path d="M11 15.5h.01M16 15.5h.01M21 15.5h.01"/></svg></button></div></section>
-<div class="foot"><span id="datetime"></span><span>Tvůrce aplikace: Kopriva F.</span><span>verze 0.26</span>
+<div class="foot"><span id="datetime"></span><span>Tvůrce aplikace: Kopriva F.</span><span>verze 0.27</span>
 </div><div class="toast" id="successToast" role="status" aria-live="polite">Připomínka byla přijata. E-mail se doručuje.</div></main>
 <section class="subpage" id="feedbackPage" hidden><div class="page-head"><button class="back-btn" type="button" data-back aria-label="Zpět">‹</button><h2 class="page-title">Připomínky a návrhy</h2></div><div class="page-card"><p class="page-intro">Budu rád za vaše nápady, připomínky nebo upozornění na chybu v aplikaci. Děkuji.</p><form id="feedbackForm"><label class="form-label" for="feedbackEmail">Váš e-mail</label><input class="page-input" id="feedbackEmail" name="email" type="email" autocomplete="email" enterkeyhint="send" placeholder="vas@email.cz" required><div class="form-label-row"><label class="form-label" for="feedbackMessage">Připomínka nebo návrh</label><button class="clear-text-btn" id="clearFeedback" type="button">Smazat</button></div><textarea class="page-textarea" id="feedbackMessage" name="message" enterkeyhint="send" placeholder="Napište svou připomínku…" required></textarea><div style="position:absolute;left:-9999px" aria-hidden="true"><input type="text" name="_honey" tabindex="-1" autocomplete="off"></div><button class="primary-btn" id="sendFeedback" type="submit">Odeslat připomínku</button><div class="form-status" id="formStatus" aria-live="polite"></div></form></div></section>
 <section class="subpage" id="donatePage" hidden><div class="page-head"><button class="back-btn" type="button" data-back aria-label="Zpět">‹</button><h2 class="page-title">Podpořit vývoj</h2></div><div class="page-card"><p class="page-intro donate-intro">Pokud vám aplikace Hustota pomáhá, tady můžete přispět.</p><div class="qr-wrap"><img id="paymentQr" alt="QR kód pro dobrovolný příspěvek"></div><div class="account-info"><strong id="accountNumber" aria-label="Podržte pro zkopírování čísla účtu">2893426015 / 3030</strong><br><span id="copyAccountStatus" style="font-size:11px;color:#9eb4ca">Podržte číslo účtu pro zkopírování</span><br>Příspěvek na vývoj aplikace</div><button class="primary-btn download-btn" id="downloadQr" type="button">Stáhnout QR kód</button></div></section>
@@ -157,46 +157,46 @@ accountNumber.addEventListener('pointerup',async()=>{clearTimeout(accountHoldTim
 accountNumber.addEventListener('pointercancel',()=>clearTimeout(accountHoldTimer));
 
 $id('feedbackForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,btn=$id('sendFeedback'),status=$id('formStatus');if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();btn.disabled=true;btn.textContent='Odesílám…';status.textContent='';try{const email=$id('feedbackEmail').value.trim();const message=$id('feedbackMessage').value.trim();const data={name:email,email,message,_replyto:email,_subject:'Připomínka k aplikaci Hustota'};const response=await fetch('https://formsubmit.co/ajax/fildakopriva@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)});const body=await response.text();let result={};try{result=JSON.parse(body);}catch(_){if(!response.ok)throw new Error('HTTP '+response.status+': '+body.slice(0,160));throw new Error('Služba vrátila nečitelnou odpověď: '+body.slice(0,160));}if(!response.ok)throw new Error(result.message||result.error||('HTTP '+response.status));const accepted=result.success===true||result.success==='true'||result.ok===true||!!result.id||!!result.submission_id;if(!accepted)throw new Error(result.message||result.error||('Neočekávaná odpověď služby: '+JSON.stringify(result).slice(0,180)));form.reset();showPage('home');const toast=$id('successToast');toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),3500);}catch(err){status.textContent='Odeslání selhalo: '+(err&&err.message?err.message:'neznámá chyba')+'. Zkuste znovu.';}finally{btn.disabled=false;btn.textContent='Odeslat připomínku';}});
-const paymentData='SPD*1.0*ACC:CZ8000000028934260153030*CC:CZK*MSG:VYVOJ*',qrUrl='https://api.qrserver.com/v1/create-qr-code/?size=600x600&format=png&margin=12&data='+encodeURIComponent(paymentData);
+const paymentData='SPD*1.0*ACC:CZ1530300000002893426015*CC:CZK*MSG:Vývoj*',qrUrl='https://api.qrserver.com/v1/create-qr-code/?size=600x600&format=png&margin=12&data='+encodeURIComponent(paymentData);
 function loadQr(){const img=$id('paymentQr');if(!img.src)img.src=qrUrl;}
 const qrMatrix=[
 "00000000000000000000000000000000000000000",
 "00000000000000000000000000000000000000000",
 "00000000000000000000000000000000000000000",
 "00000000000000000000000000000000000000000",
-"00001111111000011100111011010011111110000",
-"00001000001010000000001110000010000010000",
-"00001011101011010011100011011010111010000",
-"00001011101011001010101010101010111010000",
-"00001011101001000011110010011010111010000",
-"00001000001000111101011101011010000010000",
+"00001111111010011101011011010011111110000",
+"00001000001011100111101000000010000010000",
+"00001011101011010111100001111010111010000",
+"00001011101000010011101010100010111010000",
+"00001011101010111001110000010010111010000",
+"00001000001001110101100101110010000010000",
 "00001111111010101010101010101011111110000",
-"00000000000011000111101110011000000000000",
-"00001000001010100100101111001110011100000",
-"00001011100110010111111101000000101100000",
-"00001110001000000111010110101101001010000",
-"00001000000111011100111011011100011000000",
-"00000010011101100101010001001011011010000",
-"00001111000100101000001000011010101100000",
-"00000100111011101111111011011010100100000",
-"00000011110111100110110010100000100100000",
-"00001000011100111111000001100100100000000",
-"00000111000101001101000100111000011010000",
-"00001001011100100000111111110011011100000",
-"00001110000101001011000000111101101100000",
-"00001011001100111101001001000010100100000",
-"00001100110100100000000001010111111110000",
-"00001011011100111000011100011001001100000",
-"00001000110001101001111110100101010010000",
-"00001111101101100100100010111111101000000",
-"00000000000011011011010001001000100110000",
-"00001111111001011001110000101010100000000",
-"00001000001000000110111011111000101010000",
-"00001011101001100001100011101111110100000",
-"00001011101001111010001000010100111000000",
-"00001011101001000001011101111111101110000",
-"00001000001000011000001000000101001000000",
-"00001111111010110111000001011101010100000",
+"00000000000001011111101000001000000000000",
+"00001001111110111100000011101100101110000",
+"00000011100111010100111101000000101110000",
+"00001100101101100101000010111111011110000",
+"00001001100100111101101001101010101100000",
+"00000010011001110100010101000110011100000",
+"00000110110000011010001110000010101010000",
+"00001111001101010101001111100111000000000",
+"00001110100111101000100010111000111100000",
+"00000001011110010001111011100110110010000",
+"00001100100001110000111000001000101100000",
+"00000010011000100101111111110001011010000",
+"00000110100000101111000110111011101100000",
+"00001010001111100101101101100010100100000",
+"00001010010010101100000000010001000110000",
+"00001011011000100110000111010010010110000",
+"00001000010110111001000110001100010010000",
+"00001111011100000000001010111111101000000",
+"00000000000010011110111111001000100010000",
+"00001111111010111011010100001010100010000",
+"00001000001011011110111011111000101000000",
+"00001011101010001010110001111111100000000",
+"00001011101010111010111001100100010000000",
+"00001011101000010101011100011111110110000",
+"00001000001001010110011110110101001110000",
+"00001111111011111011001101100011110000000",
 "00000000000000000000000000000000000000000",
 "00000000000000000000000000000000000000000",
 "00000000000000000000000000000000000000000",
